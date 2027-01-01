@@ -1,9 +1,6 @@
 # Renders the film on 20 machines at once, then joins the parts into one MP4 (artifact "film").
 name: render
 on:
-  push:
-    branches: [main]
-    paths: ["src/**", "public/**", "package-lock.json", ".github/workflows/render.yml"]
   workflow_dispatch:
     inputs:
       scale:
