@@ -1,0 +1,52 @@
+# Renders the film on 20 machines at once, then joins the parts into one MP4 (artifact "film").
+name: render
+on:
+  push:
+    branches: [main]
+    paths: ["src/**", "public/**", "package-lock.json", ".github/workflows/render.yml"]
+  workflow_dispatch:
+    inputs:
+      scale:
+        description: "1 = 1920x1080, 0.5 = preview"
+        default: "1"
+permissions:
+  contents: read
+jobs:
+  part:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      max-parallel: 20
+      matrix:
+        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci --no-audit --no-fund
+      - name: Render my share of the frames
+        env:
+          PART: ${{ matrix.part }}
+          SCALE: ${{ inputs.scale }}
+        run: |
+          TOTAL=$(npx tsx -e 'import { FILM } from "./src/film/film"; console.log(FILM.dur)')
+          FIRST=$(( TOTAL * PART / 20 ))
+          LAST=$(( TOTAL * (PART + 1) / 20 - 1 ))
+          npx remotion render src/index.ts Film "out/part_$(printf %02d "$PART").mp4" --frames=$FIRST-$LAST --gl=swangle --crf=14 --muted --scale="${SCALE:-1}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: part-${{ matrix.part }}
+          path: out/part_*.mp4
+  film:
+    needs: part
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { pattern: part-*, merge-multiple: true, path: parts }
+      - run: |
+          for f in parts/part_*.mp4; do echo "file '$f'"; done > list.txt
+          ffmpeg -f concat -safe 0 -i list.txt -c copy film.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: film
+          path: film.mp4
