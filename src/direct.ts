@@ -5,7 +5,7 @@ import { dust } from "./inserts"; import { lean, type Actor, type Shot, type V3 
 export type { Actor, Cam, Shot, V3 };
 /** one shot: `from` = first frame. f = frame of the film, t = frame of the shot. on = the word it is cut to; push = slow move in, % per second */
 export type Cut = { name: string; from: number; push?: number; on?: string; size?: "close" | "full" | "insert" | "wide"; quiet?: boolean; cam: (f: number, t: number) => Cam; shot: (f: number, t: number) => Omit<Shot, "cam"> };
-export type Film = { dur: number; cuts: Cut[]; pill?: (f: number) => { text: string; since: number } };
+export type Film = { dur: number; cuts: Cut[]; pill?: (f: number) => { text: string; since: number }; flash?: (f: number) => { color: string; alpha: number } };
 export type Script = { wpm: number; seconds: number; lines: { t: number; text: string; words?: number[] }[] };
 export const FPS = 30, sec = (s: number) => Math.round(s * FPS);
 /** second at which word i of line l starts (i = number of words: end of the line). Real word times in script.json win over the estimate */

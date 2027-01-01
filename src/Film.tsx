@@ -32,7 +32,7 @@ export const Player: React.FC<{ film: Film }> = ({ film }) => {
   const c = film.cuts[i], t = f - c.from, pill = film.pill?.(f);
   const cam = (q: number) => (c.quiet || !film.pill ? c.cam(q, q - c.from) : bump(c.cam(q, q - c.from), film.pill(q).since)); // the camera takes a 2-frame bump on every growth
   const last = (film.cuts[i + 1]?.from ?? film.dur) - 1, light = lightOf(c.shot(last, last - c.from)); // one light per shot, chosen by how tall he is at its end: the sun never jumps while he grows
-  return <AbsoluteFill><View shot={{ ...light, ...c.shot(f, t), cam: cam(f) } as Shot} prev={t > 0 ? cam(f - 1) : undefined} />{pill ? <Pill {...pill} /> : null}</AbsoluteFill>;
+  return <AbsoluteFill><View shot={{ ...light, ...c.shot(f, t), cam: cam(f) } as Shot} prev={t > 0 ? cam(f - 1) : undefined} />{film.flash ? <AbsoluteFill style={{ background: film.flash(f).color, opacity: film.flash(f).alpha }} /> : null}{pill ? <Pill {...pill} /> : null}</AbsoluteFill>;
 };
 export const FilmComp: React.FC = () => <Player film={FILM} />;
 /** the set without anybody: it has to look good on its own */
